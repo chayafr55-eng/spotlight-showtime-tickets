@@ -19,7 +19,10 @@ function EventPage() {
     <main className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-2">
       <img src={ev.image} alt={ev.title} width={768} height={1024} className="w-full rounded-3xl border border-border object-cover shadow-[var(--shadow-glow)]" />
       <div className="flex flex-col justify-center">
-        <span className="mb-3 w-fit rounded-full border border-accent/50 px-3 py-1 text-sm text-accent">{ev.kind}</span>
+        <div className="mb-3 flex flex-wrap gap-2">
+          <span className="rounded-full border border-accent/50 px-3 py-1 text-sm text-accent">{ev.kind}</span>
+          {ev.religious && <span className="rounded-full border border-primary/60 px-3 py-1 text-sm font-semibold text-primary">לציבור הדתי</span>}
+        </div>
         <h1 className="text-5xl md:text-6xl">{ev.title}</h1>
         <p className="mt-4 text-lg text-muted-foreground">{ev.description}</p>
         <div className="mt-6 space-y-1 text-sm">

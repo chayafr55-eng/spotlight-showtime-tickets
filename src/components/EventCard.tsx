@@ -24,6 +24,11 @@ export function EventCard({ event: e, className = "" }: { event: EventItem; clas
         </span>
       )}
       <div className="absolute inset-x-0 bottom-0 p-5">
+        {e.religious && (
+          <span className="mb-2 inline-block rounded-full border border-primary/60 bg-background/70 px-3 py-1 text-xs font-semibold text-primary">
+            לציבור הדתי
+          </span>
+        )}
         <h3 className="text-2xl">{e.title}</h3>
         <p className="text-sm text-muted-foreground">{fmtDate(e.date)}</p>
         <div className="mt-3 flex items-center justify-between">
