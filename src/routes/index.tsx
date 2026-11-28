@@ -4,7 +4,7 @@ import { EventCard } from "@/components/EventCard";
 import { EventCarousel } from "@/components/EventCarousel";
 import { GenreRow } from "@/components/GenreRow";
 import { SponsoredBanner } from "@/components/SponsoredBanner";
-import { GENRES, useCurrentUser, useStore, type EventKind, type Genre } from "@/lib/store";
+import { FILTERS, filterEvents, GENRES, useCurrentUser, useStore, type EventFilter, type Genre } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,28 +18,35 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const filters = ["הכל", "סרט", "מופע"] as const;
-const filterLabel = { הכל: "הכל", סרט: "סרטים", מופע: "מופעים" } as const;
+const filterLabel = { הכל: "הכל", סרט: "סרטים", מופע: "מופעים", דתי: "לציבור הדתי" } as const;
 
 function Index() {
   const events = useStore((s) => s.events);
   const user = useCurrentUser();
-  const [f, setF] = useState<(typeof filters)[number]>("הכל");
+  const [f, setF] = useState<EventFilter>("הכל");
   const [genre, setGenre] = useState<Genre | null>(null);
 
   // סדר דטרמיניסטי (לפי תאריך) כדי שרינדור השרת והלקוח יהיו זהים
   const sorted = useMemo(() => [...events].sort((a, b) => a.date.localeCompare(b.date)), [events]);
-  const visible = sorted.filter((e) => f === "הכל" || e.kind === f);
+  const visible = filterEvents(sorted, f);
   const sponsored = useMemo(() => sorted.filter((e) => e.sponsored), [sorted]);
   const featured = useMemo(() => {
     const ids = new Set<string>();
     return [...sponsored, ...sorted].filter((e) => !ids.has(e.id) && ids.add(e.id)).slice(0, 6);
   }, [sorted, sponsored]);
 
-  const kinds: EventKind[] = f === "הכל" ? ["סרט", "מופע"] : [f];
-  const genres = kinds.flatMap((k) => GENRES[k]) as Genre[];
+  // בטאב לציבור הדתי מציגים רק סגנונות שיש בהם אירועים
+  const allGenres: Genre[] = [...GENRES["סרט"], ...GENRES["מופע"]];
+  const genres =
+    f === "דתי"
+      ? allGenres.filter((g) => visible.some((e) => e.genre === g))
+      : f === "הכל"
+        ? allGenres
+        : [...GENRES[f]];
   const activeGenre = genre && genres.includes(genre) ? genre : null;
-  const banner = sponsored.at(-1);
+  const visibleSponsored = filterEvents(sponsored, f);
+  // הבאנר מוצג בכל הטאבים, ובטאב לציבור הדתי רק אם החסות שייכת אליו
+  const banner = f === "דתי" ? visibleSponsored.at(-1) : sponsored.at(-1);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24">
@@ -59,7 +66,7 @@ function Index() {
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="glass flex gap-1 rounded-full p-1">
-          {filters.map((x) => (
+          {FILTERS.map((x) => (
             <button
               key={x}
               onClick={() => setF(x)}
@@ -98,7 +105,7 @@ function Index() {
       ) : (
         <>
           {banner && <SponsoredBanner event={banner} />}
-          <GenreRow title="אירועים ממומנים" events={sponsored.filter((e) => f === "הכל" || e.kind === f)} />
+          <GenreRow title="אירועים ממומנים" events={visibleSponsored} />
           {genres.map((g) => (
             <GenreRow key={g} title={g} events={visible.filter((e) => e.genre === g)} />
           ))}

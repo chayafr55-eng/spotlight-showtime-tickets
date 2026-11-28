@@ -18,6 +18,8 @@ export type EventItem = {
   price: number; seats: number; image: string; description: string;
   // ממומן: נקבע בנתוני ה-seed בלבד, לא דרך טופס העריכה
   sponsored?: boolean; sponsor?: string; tagline?: string;
+  // מופיע בטאב "לציבור הדתי" (כרגע נקבע בנתוני ה-seed בלבד)
+  religious?: boolean;
 };
 export type User = { email: string; name: string; password: string };
 export type Booking = {
@@ -38,6 +40,8 @@ const seed: State = {
     { id: "lion-king", title: "מלך האריות", kind: "סרט", genre: "סרטי ילדים", venue: "סינמה סיטי, ירושלים", date: "2026-11-21T16:00", price: 36, seats: 180, image: lionKing, description: "סימבה הצעיר חייב למצוא את דרכו להיות מלך. הרפתקה מוזיקלית אהובה לכל המשפחה. מתאים מגיל 4." },
     { id: "heidi", title: "היידי בת ההרים", kind: "סרט", genre: "סרטי ילדים", venue: "סינמטק תל אביב", date: "2026-11-28T11:00", price: 32, seats: 100, image: heidi, description: "ילדה קטנה מגיעה לחיות עם סבה בהרי האלפים, ומגלה את כוחה של חברות ושל טבע. מתאים מגיל 4." },
     { id: "pollyanna", title: "פוליאנה", kind: "סרט", genre: "סרטי ילדים", venue: "יס פלאנט, ראשון לציון", date: "2026-12-05T11:30", price: 32, seats: 120, image: pollyanna, description: "פוליאנה מלמדת עיירה שלמה את 'משחק השמחה' ומוכיחה שתמיד יש במה לשמוח. מתאים מגיל 5." },
+    { id: "tali-avrahami", title: "טלי אברהמי", kind: "סרט", genre: "דרמה", venue: "היכל התרבות, בני ברק", date: "2026-12-08T20:00", price: 45, seats: 200, image: ev3, description: "סרט עם טלי אברהמי, לציבור הדתי.", religious: true },
+    { id: "billy-deutsch", title: "בילי דוישט", kind: "סרט", genre: "קומדיה", venue: "בנייני האומה, ירושלים", date: "2026-12-15T20:00", price: 45, seats: 200, image: ev4, description: "סרט עם בילי דוישט, לציבור הדתי.", religious: true },
     { id: "volt", title: "VOLT – לייב", kind: "מופע", genre: "רוק", venue: "היכל מנורה, תל אביב", date: "2026-12-03T21:30", price: 189, seats: 400, image: ev2, description: "להקת הרוק הלוהטת חוזרת עם מופע אורות ופירוטכניקה שלא נראה כמותו.", sponsored: true, sponsor: "קפה ליל", tagline: "ערב רוק בלתי נשכח – בחסות קפה ליל" },
     { id: "fire-steel", title: "אש ופלדה", kind: "מופע", genre: "רוק", venue: "בארבי, תל אביב", date: "2026-11-27T22:00", price: 120, seats: 250, image: ev2, description: "ערב רוק כבד ואנרגטי עם שלוש להקות ללא הפסקה." },
     { id: "mic", title: "מיקרופון פתוח", kind: "מופע", genre: "סטנדאפ", venue: "קומדי בר, חיפה", date: "2026-11-20T22:00", price: 79, seats: 60, image: ev4, description: "ערב סטנדאפ עם חמשת הקומיקאים החמים של העונה. צחוק מובטח." },
@@ -75,6 +79,15 @@ export function mergeEvents(saved: unknown, seedEvents: EventItem[]): EventItem[
   });
   const have = new Set(merged.map((e) => e.id));
   return [...merged, ...seedEvents.filter((e) => !have.has(e.id))];
+}
+
+export const FILTERS = ["הכל", "סרט", "מופע", "דתי"] as const;
+export type EventFilter = (typeof FILTERS)[number];
+
+export function filterEvents(events: EventItem[], filter: EventFilter): EventItem[] {
+  if (filter === "הכל") return events;
+  if (filter === "דתי") return events.filter((e) => e.religious);
+  return events.filter((e) => e.kind === filter);
 }
 
 function load() {

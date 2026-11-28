@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeEvents, type EventItem } from "@/lib/store";
+import { filterEvents, mergeEvents, type EventItem } from "@/lib/store";
 
 const mk = (o: Partial<EventItem> & { id: string }): EventItem => ({
   title: "t", kind: "סרט", genre: "דרמה", venue: "v", date: "2026-12-01T20:00",
@@ -25,5 +25,17 @@ describe("mergeEvents", () => {
     const out = mergeEvents([user], seedEvents);
     expect(out.find((e) => e.id === "ev-x")?.genre).toBe("מוזיקה ישראלית");
     expect(out).toHaveLength(3);
+  });
+});
+
+describe("filterEvents", () => {
+  const events = [mk({ id: "film" }), mk({ id: "show", kind: "מופע" }), mk({ id: "rel", religious: true })];
+  const ids = (f: Parameters<typeof filterEvents>[1]) => filterEvents(events, f).map((e) => e.id);
+
+  it("filters by tab", () => {
+    expect(ids("הכל")).toEqual(["film", "show", "rel"]);
+    expect(ids("סרט")).toEqual(["film", "rel"]);
+    expect(ids("מופע")).toEqual(["show"]);
+    expect(ids("דתי")).toEqual(["rel"]);
   });
 });
